@@ -1,1 +1,4 @@
+# Old project (paused >90 days, unrecoverable via dashboard). After creating a
+# new Supabase project, replace this with the new project ref, or re-run:
+#   supabase link --project-ref <new-ref>
 project_id = "wrviyqfymzfjubckndnk"
