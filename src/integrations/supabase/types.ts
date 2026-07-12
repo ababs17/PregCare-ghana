@@ -9,6 +9,87 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      cycle_entries: {
+        Row: {
+          created_at: string
+          entry_date: string
+          entry_type: string
+          flow: string | null
+          id: string
+          mood: string | null
+          notes: string | null
+          symptoms: string[] | null
+          temperature: number | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          entry_date: string
+          entry_type: string
+          flow?: string | null
+          id?: string
+          mood?: string | null
+          notes?: string | null
+          symptoms?: string[] | null
+          temperature?: number | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entry_date?: string
+          entry_type?: string
+          flow?: string | null
+          id?: string
+          mood?: string | null
+          notes?: string | null
+          symptoms?: string[] | null
+          temperature?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      health_records: {
+        Row: {
+          created_at: string
+          diastolic: number | null
+          id: string
+          notes: string | null
+          record_type: string
+          recorded_at: string
+          symptoms: string[] | null
+          systolic: number | null
+          unit: string | null
+          user_id: string
+          value: number | null
+        }
+        Insert: {
+          created_at?: string
+          diastolic?: number | null
+          id?: string
+          notes?: string | null
+          record_type: string
+          recorded_at?: string
+          symptoms?: string[] | null
+          systolic?: number | null
+          unit?: string | null
+          user_id: string
+          value?: number | null
+        }
+        Update: {
+          created_at?: string
+          diastolic?: number | null
+          id?: string
+          notes?: string | null
+          record_type?: string
+          recorded_at?: string
+          symptoms?: string[] | null
+          systolic?: number | null
+          unit?: string | null
+          user_id?: string
+          value?: number | null
+        }
+        Relationships: []
+      }
       emergency_contacts: {
         Row: {
           address: string | null
@@ -213,6 +294,7 @@ export type Database = {
           age: number | null
           avatar_url: string | null
           created_at: string | null
+          due_date: string | null
           email: string | null
           emergency_contact: string | null
           full_name: string | null
@@ -220,12 +302,15 @@ export type Database = {
           location: string | null
           medical_conditions: string | null
           phone: string | null
+          pregnancy_start_date: string | null
+          preferred_language: string | null
           updated_at: string | null
         }
         Insert: {
           age?: number | null
           avatar_url?: string | null
           created_at?: string | null
+          due_date?: string | null
           email?: string | null
           emergency_contact?: string | null
           full_name?: string | null
@@ -233,12 +318,15 @@ export type Database = {
           location?: string | null
           medical_conditions?: string | null
           phone?: string | null
+          pregnancy_start_date?: string | null
+          preferred_language?: string | null
           updated_at?: string | null
         }
         Update: {
           age?: number | null
           avatar_url?: string | null
           created_at?: string | null
+          due_date?: string | null
           email?: string | null
           emergency_contact?: string | null
           full_name?: string | null
@@ -246,6 +334,8 @@ export type Database = {
           location?: string | null
           medical_conditions?: string | null
           phone?: string | null
+          pregnancy_start_date?: string | null
+          preferred_language?: string | null
           updated_at?: string | null
         }
         Relationships: []

@@ -4,8 +4,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Play, ExternalLink, Lightbulb, User, Calendar } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
+
+type Profile = Database['public']['Tables']['profiles']['Row'];
 
 interface TipData {
   title: string;
@@ -22,15 +26,10 @@ interface TipData {
 
 const PersonalizedTips: React.FC = () => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [currentTip, setCurrentTip] = useState<TipData | null>(null);
-  const [profileData, setProfileData] = useState<any>(null);
+  const [profileData, setProfileData] = useState<Profile | null>(null);
   const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    if (user) {
-      fetchProfileAndGenerateTip();
-    }
-  }, [user]);
 
   useEffect(() => {
     if (currentTip) {
@@ -39,23 +38,34 @@ const PersonalizedTips: React.FC = () => {
     }
   }, [currentTip]);
 
-  const fetchProfileAndGenerateTip = async () => {
-    try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user?.id)
-        .maybeSingle();
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
 
-      setProfileData(profile);
-      generatePersonalizedTip(profile);
-    } catch (error) {
-      console.log('Error fetching profile:', error);
-      generateGenericTip();
-    }
-  };
+    const fetchProfileAndGenerateTip = async () => {
+      try {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle();
 
-  const generatePersonalizedTip = (profile: any) => {
+        if (cancelled) return;
+        setProfileData(profile);
+        generatePersonalizedTip(profile);
+      } catch (error) {
+        console.log('Error fetching profile:', error);
+        if (!cancelled) generateGenericTip();
+      }
+    };
+
+    fetchProfileAndGenerateTip();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const generatePersonalizedTip = (profile: Profile | null) => {
     const tips: TipData[] = [
       {
         title: "Stay Hydrated for Healthy Pregnancy",
@@ -156,14 +166,14 @@ const PersonalizedTips: React.FC = () => {
                 <Lightbulb className="w-5 h-5 text-white" />
               </div>
               <div>
-                <span className="text-purple-800">Daily Tip for You</span>
+                <span className="text-purple-800">{t('tips.dailyTip')}</span>
                 <div className="flex items-center mt-1">
                   <span className="text-2xl mr-2 animate-bounce">{currentTip.icon}</span>
                   <Badge 
                     variant={currentTip.priority === 'high' ? 'destructive' : 'secondary'}
                     className="text-xs"
                   >
-                    {currentTip.priority} priority
+                    {t('tips.priority', { level: t(`tips.priority${currentTip.priority.charAt(0).toUpperCase()}${currentTip.priority.slice(1)}`) })}
                   </Badge>
                 </div>
               </div>
@@ -190,13 +200,13 @@ const PersonalizedTips: React.FC = () => {
               <div className="flex-1">
                 <h4 className="font-semibold text-red-800 mb-1 text-sm flex items-center">
                   <Play className="w-4 h-4 mr-2 text-red-600" />
-                  Recommended Video
+                  {t('tips.recommendedVideo')}
                 </h4>
                 <p className="text-red-700 text-sm font-medium">
                   "{currentTip.videoSuggestion.title}"
                 </p>
                 <p className="text-red-600 text-xs">
-                  Suggested channel: {currentTip.videoSuggestion.channel}
+                  {t('tips.suggestedChannel', { channel: currentTip.videoSuggestion.channel })}
                 </p>
               </div>
               <Button
@@ -205,7 +215,7 @@ const PersonalizedTips: React.FC = () => {
                 className="bg-red-600 hover:bg-red-700 text-white ml-3"
               >
                 <ExternalLink className="w-3 h-3 mr-1" />
-                Watch
+                {t('tips.watch')}
               </Button>
             </div>
           </div>
@@ -216,12 +226,12 @@ const PersonalizedTips: React.FC = () => {
               {profileData ? (
                 <>
                   <User className="w-3 h-3 inline mr-1" />
-                  Personalized based on your profile
+                  {t('tips.personalizedNote')}
                 </>
               ) : (
                 <>
                   <Calendar className="w-3 h-3 inline mr-1" />
-                  Complete your profile for personalized tips
+                  {t('tips.completeProfileNote')}
                 </>
               )}
             </p>

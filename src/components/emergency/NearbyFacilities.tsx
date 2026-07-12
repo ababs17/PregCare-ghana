@@ -86,6 +86,7 @@ const NearbyFacilities = () => {
 
   useEffect(() => {
     getUserLocation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [radius]);
 
   const handleCall = (phone: string) => {

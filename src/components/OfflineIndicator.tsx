@@ -2,8 +2,10 @@
 import React, { useState, useEffect } from 'react';
 import { Badge } from "@/components/ui/badge";
 import { Wifi, WifiOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const OfflineIndicator: React.FC = () => {
+  const { t } = useTranslation();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [showOfflineMessage, setShowOfflineMessage] = useState(false);
 
@@ -44,12 +46,12 @@ const OfflineIndicator: React.FC = () => {
         {isOnline ? (
           <>
             <Wifi className="w-4 h-4 mr-2" />
-            Connection restored
+            {t('offline.connectionRestored')}
           </>
         ) : (
           <>
             <WifiOff className="w-4 h-4 mr-2" />
-            You're offline
+            {t('offline.youAreOffline')}
           </>
         )}
       </Badge>
