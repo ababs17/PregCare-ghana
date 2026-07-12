@@ -266,6 +266,17 @@ const tw = {
       "Sɛnea mesiesie me ho ama nufu ma?",
     ],
   },
+  voice: {
+    tapToSpeak: "Mia so na kasa",
+    recording: "Yɛregye wo nne... mia so na gyae",
+    transcribing: "Yɛrekyerɛw wo nsɛm no...",
+    listen: "Tie",
+    stop: "Gyae",
+    micDenied: "Wɔamma ho kwan sɛ wɔde mmicrophone no bedi dwuma. Yɛsrɛ wo, ma ho kwan wɔ wo browser mu.",
+    modelLoading: "Nne mfiri no resiesie ne ho. Yɛsrɛ wo, sɔ hwɛ bio wɔ sikani aduonu akyi.",
+    transcribeError: "Yɛante nea wokae no ase. Yɛsrɛ wo, sɔ hwɛ bio.",
+    speakError: "Yɛantumi ammɔ nne mmuae no. Yɛsrɛ wo, sɔ hwɛ bio.",
+  },
   tips: {
     dailyTip: "Wo Da Biara Afotu",
     priority: "Ɛho hia {{level}}",

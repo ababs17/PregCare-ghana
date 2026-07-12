@@ -6,11 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-import { Send, Bot, User, Globe, Loader2 } from 'lucide-react';
+import { Send, Bot, User, Globe, Loader2, Mic, Square, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { chatbotLanguageFor, type ChatbotLanguage } from '@/i18n';
+import { useVoiceAssist, type VoiceErrorCode } from '@/hooks/useVoiceAssist';
 
 interface Message {
   id: string;
@@ -54,6 +55,40 @@ const HealthChatbot = () => {
 
   // Localized strings in the chatbot's own language (which can differ from the UI language)
   const ct = i18n.getFixedT(UI_CODE[language]);
+
+  const handleVoiceError = (code: VoiceErrorCode) => {
+    const descriptions: Record<VoiceErrorCode, string> = {
+      mic_denied: ct('voice.micDenied'),
+      model_loading: ct('voice.modelLoading'),
+      transcribe_failed: ct('voice.transcribeError'),
+      speak_failed: ct('voice.speakError'),
+    };
+    toast({
+      title: ct('chatbot.errorTitle'),
+      description: descriptions[code],
+      variant: 'destructive',
+    });
+  };
+
+  const {
+    isRecording,
+    isTranscribing,
+    playingId,
+    startRecording,
+    stopRecording,
+    speak,
+  } = useVoiceAssist(handleVoiceError);
+
+  const handleMicClick = async () => {
+    if (isRecording) {
+      const text = await stopRecording(language);
+      if (text) {
+        setInput((prev) => (prev ? `${prev} ${text}` : text));
+      }
+    } else {
+      await startRecording();
+    }
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -241,9 +276,25 @@ const HealthChatbot = () => {
                         minute: '2-digit',
                       })}
                     </p>
-                    <Badge variant="outline" className="text-xs">
-                      {LANGUAGE_BADGES[message.language]}
-                    </Badge>
+                    <div className="flex items-center space-x-1">
+                      {message.sender === 'bot' && (
+                        <button
+                          onClick={() => speak(message.id, message.content, message.language)}
+                          className="p-1 rounded hover:bg-gray-200 text-gray-600"
+                          aria-label={playingId === message.id ? ct('voice.stop') : ct('voice.listen')}
+                          title={playingId === message.id ? ct('voice.stop') : ct('voice.listen')}
+                        >
+                          {playingId === message.id ? (
+                            <VolumeX className="h-3.5 w-3.5" />
+                          ) : (
+                            <Volume2 className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      )}
+                      <Badge variant="outline" className="text-xs">
+                        {LANGUAGE_BADGES[message.language]}
+                      </Badge>
+                    </div>
                   </div>
                 </div>
                 {message.sender === 'user' && (
@@ -273,6 +324,21 @@ const HealthChatbot = () => {
           </ScrollArea>
 
           <div className="p-4 border-t">
+            {(isRecording || isTranscribing) && (
+              <p className="text-xs text-gray-500 mb-2 flex items-center">
+                {isTranscribing ? (
+                  <>
+                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                    {ct('voice.transcribing')}
+                  </>
+                ) : (
+                  <>
+                    <span className="w-2 h-2 rounded-full bg-red-500 mr-2 animate-pulse" />
+                    {ct('voice.recording')}
+                  </>
+                )}
+              </p>
+            )}
             <div className="flex space-x-2">
               <Input
                 value={input}
@@ -282,6 +348,16 @@ const HealthChatbot = () => {
                 disabled={isLoading}
                 className="flex-1"
               />
+              <Button
+                onClick={handleMicClick}
+                disabled={isLoading || isTranscribing}
+                variant={isRecording ? 'destructive' : 'outline'}
+                aria-label={isRecording ? ct('voice.recording') : ct('voice.tapToSpeak')}
+                title={isRecording ? ct('voice.recording') : ct('voice.tapToSpeak')}
+                className={isRecording ? 'animate-pulse' : 'border-purple-300 text-purple-600 hover:bg-purple-50'}
+              >
+                {isRecording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </Button>
               <Button
                 onClick={sendMessage}
                 disabled={!input.trim() || isLoading}

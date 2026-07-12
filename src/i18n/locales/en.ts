@@ -264,6 +264,17 @@ const en = {
       "How to prepare for breastfeeding?",
     ],
   },
+  voice: {
+    tapToSpeak: "Tap to speak",
+    recording: "Recording... tap to stop",
+    transcribing: "Transcribing your voice...",
+    listen: "Listen",
+    stop: "Stop",
+    micDenied: "Microphone access was denied. Please allow it in your browser settings.",
+    modelLoading: "The voice model is warming up. Please try again in about 20 seconds.",
+    transcribeError: "Could not understand the recording. Please try again.",
+    speakError: "Could not play the voice reply. Please try again.",
+  },
   tips: {
     dailyTip: "Daily Tip for You",
     priority: "{{level}} priority",

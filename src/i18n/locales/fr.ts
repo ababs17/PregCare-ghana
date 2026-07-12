@@ -276,6 +276,17 @@ const fr = {
       "Comment me préparer à l'allaitement ?",
     ],
   },
+  voice: {
+    tapToSpeak: "Appuyez pour parler",
+    recording: "Enregistrement... appuyez pour arrêter",
+    transcribing: "Transcription de votre voix...",
+    listen: "Écouter",
+    stop: "Arrêter",
+    micDenied: "L'accès au microphone a été refusé. Veuillez l'autoriser dans les paramètres du navigateur.",
+    modelLoading: "Le modèle vocal démarre. Veuillez réessayer dans environ 20 secondes.",
+    transcribeError: "Impossible de comprendre l'enregistrement. Veuillez réessayer.",
+    speakError: "Impossible de lire la réponse vocale. Veuillez réessayer.",
+  },
   tips: {
     dailyTip: "Votre conseil du jour",
     priority: "Priorité {{level}}",
