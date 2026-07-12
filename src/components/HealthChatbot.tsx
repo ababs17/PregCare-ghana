@@ -6,26 +6,54 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-import { MessageCircle, Send, Bot, User, Globe, Loader2 } from 'lucide-react';
+import { Send, Bot, User, Globe, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { chatbotLanguageFor, type ChatbotLanguage } from '@/i18n';
 
 interface Message {
   id: string;
   content: string;
   sender: 'user' | 'bot';
   timestamp: Date;
-  language: 'english' | 'twi';
+  language: ChatbotLanguage;
 }
+
+const LANGUAGE_BADGES: Record<ChatbotLanguage, string> = {
+  english: 'EN',
+  twi: 'TWI',
+  french: 'FR',
+};
+
+// UI locale that matches each chatbot language, for pulling localized strings.
+const UI_CODE: Record<ChatbotLanguage, string> = {
+  english: 'en',
+  twi: 'tw',
+  french: 'fr',
+};
+
+const LANGUAGE_ORDER: ChatbotLanguage[] = ['english', 'twi', 'french'];
 
 const HealthChatbot = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [language, setLanguage] = useState<'english' | 'twi'>('english');
   const [isOpen, setIsOpen] = useState(false);
+  const { i18n } = useTranslation();
+  const [language, setLanguage] = useState<ChatbotLanguage>(
+    chatbotLanguageFor(i18n.language)
+  );
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  // Follow the app-wide language when the user changes it
+  useEffect(() => {
+    setLanguage(chatbotLanguageFor(i18n.language));
+  }, [i18n.language]);
+
+  // Localized strings in the chatbot's own language (which can differ from the UI language)
+  const ct = i18n.getFixedT(UI_CODE[language]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -51,10 +79,16 @@ const HealthChatbot = () => {
     setIsLoading(true);
 
     try {
+      const history = messages.slice(-10).map((m) => ({
+        role: m.sender === 'user' ? 'user' : 'assistant',
+        content: m.content,
+      }));
+
       const { data, error } = await supabase.functions.invoke('health-chatbot', {
         body: {
           message: input,
           language,
+          history,
         },
       });
 
@@ -69,11 +103,11 @@ const HealthChatbot = () => {
       };
 
       setMessages(prev => [...prev, botMessage]);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error sending message:', error);
       toast({
-        title: "Error",
-        description: "Failed to get response from Nyinsen Boafo. Please try again.",
+        title: ct('chatbot.errorTitle'),
+        description: ct('chatbot.errorDesc'),
         variant: "destructive",
       });
     } finally {
@@ -81,27 +115,19 @@ const HealthChatbot = () => {
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
     }
   };
 
-  const suggestedQuestions = {
-    english: [
-      "What should I eat during pregnancy?",
-      "When should I start prenatal care?",
-      "What are signs of complications during pregnancy?",
-      "How to prepare for breastfeeding?",
-    ],
-    twi: [
-      "Dɛn na ɛsɛ sɛ medi wɔ nyinsɛn mu?",
-      "Ɛberɛ bɛn na ɛsɛ sɛ mefiri ase hwɛ me ho?",
-      "Dɛn ne nsɛnkyerɛnne a ɛkyerɛ sɛ asiane wɔ hɔ?",
-      "Sɛdeɛ wobɛsiesie wo ho ama nufoɔ mu?",
-    ],
+  const cycleLanguage = () => {
+    const nextIndex = (LANGUAGE_ORDER.indexOf(language) + 1) % LANGUAGE_ORDER.length;
+    setLanguage(LANGUAGE_ORDER[nextIndex]);
   };
+
+  const suggestedQuestions = ct('chatbot.questions', { returnObjects: true }) as string[];
 
   if (!isOpen) {
     return (
@@ -118,9 +144,9 @@ const HealthChatbot = () => {
           <HoverCardContent className="w-auto p-2" side="left">
             <div className="flex items-center space-x-2">
               <Bot className="h-4 w-4 text-purple-600" />
-              <span className="text-sm font-medium">Nyinsen Boafo</span>
+              <span className="text-sm font-medium">{ct('chatbot.name')}</span>
             </div>
-            <p className="text-xs text-gray-600 mt-1">Your health companion</p>
+            <p className="text-xs text-gray-600 mt-1">{ct('chatbot.companion')}</p>
           </HoverCardContent>
         </HoverCard>
       </div>
@@ -136,17 +162,17 @@ const HealthChatbot = () => {
               <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-lg">
                 🤰
               </div>
-              <CardTitle className="text-lg">Nyinsen Boafo</CardTitle>
+              <CardTitle className="text-lg">{ct('chatbot.name')}</CardTitle>
             </div>
             <div className="flex items-center space-x-2">
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setLanguage(language === 'english' ? 'twi' : 'english')}
+                onClick={cycleLanguage}
                 className="text-white hover:bg-white/20"
               >
                 <Globe className="h-4 w-4 mr-1" />
-                {language === 'english' ? 'Twi' : 'English'}
+                {LANGUAGE_BADGES[language]}
               </Button>
               <Button
                 variant="ghost"
@@ -159,10 +185,7 @@ const HealthChatbot = () => {
             </div>
           </div>
           <p className="text-sm text-purple-100">
-            {language === 'english' 
-              ? 'Your maternal health companion - ask me about pregnancy and health'
-              : 'Wo nyinsɛn ne akwahosan boafoɔ - bisaa me nsɛm fa nyinsɛn ne akwahosan ho'
-            }
+            {ct('chatbot.subtitle')}
           </p>
         </CardHeader>
 
@@ -171,20 +194,17 @@ const HealthChatbot = () => {
             {messages.length === 0 && (
               <div className="space-y-4">
                 <div className="text-center text-gray-500 mb-4">
-                  {language === 'english' 
-                    ? 'Akwaaba! I am Nyinsen Boafo, your health companion. Ask me anything about maternal health.'
-                    : 'Akwaaba! Me ne Nyinsen Boafo, wo akwahosan boafoɔ. Bisaa me nsɛm biara fa ɔba wo yam ho.'
-                  }
+                  {ct('chatbot.greeting')}
                 </div>
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-gray-600">
-                    {language === 'english' ? 'Suggested questions:' : 'Nsɛmmisa a meka:'}
+                    {ct('chatbot.suggestedLabel')}
                   </p>
-                  {suggestedQuestions[language].map((question, index) => (
+                  {suggestedQuestions.map((question, index) => (
                     <Button
                       key={index}
                       variant="outline"
-                      className="w-full text-left justify-start h-auto py-2 px-3 text-sm"
+                      className="w-full text-left justify-start h-auto py-2 px-3 text-sm whitespace-normal"
                       onClick={() => setInput(question)}
                     >
                       {question}
@@ -222,7 +242,7 @@ const HealthChatbot = () => {
                       })}
                     </p>
                     <Badge variant="outline" className="text-xs">
-                      {message.language === 'english' ? 'EN' : 'TWI'}
+                      {LANGUAGE_BADGES[message.language]}
                     </Badge>
                   </div>
                 </div>
@@ -243,7 +263,7 @@ const HealthChatbot = () => {
                   <div className="flex items-center space-x-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     <p className="text-sm text-gray-600">
-                      {language === 'english' ? 'Nyinsen Boafo is thinking...' : 'Nyinsen Boafo redwene...'}
+                      {ct('chatbot.thinking')}
                     </p>
                   </div>
                 </div>
@@ -257,12 +277,8 @@ const HealthChatbot = () => {
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder={
-                  language === 'english'
-                    ? 'Ask Nyinsen Boafo about your health...'
-                    : 'Bisaa Nyinsen Boafo wo akwahosan ho nsɛm...'
-                }
+                onKeyDown={handleKeyDown}
+                placeholder={ct('chatbot.placeholder')}
                 disabled={isLoading}
                 className="flex-1"
               />

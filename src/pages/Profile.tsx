@@ -49,6 +49,7 @@ const Profile = () => {
     if (user) {
       fetchProfile();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, loading, navigate]);
 
   const fetchProfile = async () => {
@@ -94,7 +95,7 @@ const Profile = () => {
           email: user?.email || ''
         }));
       }
-    } catch (error: any) {
+    } catch {
       toast({
         title: "Error loading profile",
         description: "Failed to load profile data.",
@@ -191,7 +192,7 @@ const Profile = () => {
         description: "Your profile information has been saved successfully.",
       });
       setIsEditing(false);
-    } catch (error: any) {
+    } catch {
       toast({
         title: "Error saving profile",
         description: "Failed to save profile. Please try again.",

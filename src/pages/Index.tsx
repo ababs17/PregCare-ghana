@@ -1,8 +1,8 @@
 import { Heart, Baby, Calendar, Shield, User, LogOut } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import HealthChatbot from '@/components/HealthChatbot';
@@ -12,22 +12,24 @@ import FeedbackWidget from '@/components/FeedbackWidget';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import QuickActions from '@/components/QuickActions';
 import ProgressIndicator from '@/components/ProgressIndicator';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const handleSignOut = async () => {
     try {
       await signOut();
       toast({
-        title: "Signed out successfully",
-        description: "You have been signed out of your account.",
+        title: t('home.signedOutTitle'),
+        description: t('home.signedOutDesc'),
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
-        title: "Error signing out",
-        description: error.message || "Failed to sign out. Please try again.",
+        title: t('home.signOutErrorTitle'),
+        description: error instanceof Error ? error.message : t('home.signOutErrorDesc'),
         variant: "destructive",
       });
     }
@@ -51,11 +53,11 @@ const Index = () => {
           <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 via-red-500 to-green-600 rounded-full flex items-center justify-center shadow-lg mx-auto mb-4 animate-pulse">
             <Heart className="w-6 h-6 text-white" />
           </div>
-          <p className="text-gray-600">Loading PregCareGh...</p>
+          <p className="text-gray-600">{t('common.loading')}</p>
         </div>
       </div>
     );
-  };
+  }
 
   return (
     <LoadingManager isLoading={loading}>
@@ -82,25 +84,26 @@ const Index = () => {
                   <Heart className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold text-gray-800">PregCareGh</h1>
+                  <h1 className="text-2xl font-bold text-gray-800">{t('common.appName')}</h1>
                   <p className="text-sm text-gray-600 flex items-center">
                     <span className="mr-1">🇬🇭</span>
-                    Maternal Health & Pregnancy Care
+                    {t('common.tagline')}
                   </p>
                 </div>
               </div>
-              
+
               <div className="flex items-center space-x-4">
+                <LanguageSwitcher />
                 {user ? (
                   <div className="flex items-center space-x-3">
                     <Link to="/profile">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         size="sm"
                         className="border-purple-300 text-purple-600 hover:bg-purple-50"
                       >
                         <User className="w-4 h-4 mr-1" />
-                        Profile
+                        {t('common.profile')}
                       </Button>
                     </Link>
                     <div className="flex items-center space-x-2">
@@ -111,21 +114,21 @@ const Index = () => {
                         {getFirstName()}
                       </span>
                     </div>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={handleSignOut}
                       className="border-red-300 text-red-600 hover:bg-red-50"
                     >
                       <LogOut className="w-4 h-4 mr-1" />
-                      Sign Out
+                      {t('common.signOut')}
                     </Button>
                   </div>
                 ) : (
                   <Link to="/auth">
                     <Button className="bg-gradient-to-r from-yellow-500 to-red-500 hover:from-yellow-600 hover:to-red-600 text-white font-semibold">
                       <User className="w-4 h-4 mr-2" />
-                      Sign In
+                      {t('common.signIn')}
                     </Button>
                   </Link>
                 )}
@@ -142,21 +145,20 @@ const Index = () => {
               {/* Decorative elements */}
               <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-20 translate-x-20"></div>
               <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full -translate-x-16 translate-y-16"></div>
-              
+
               <div className="relative z-10">
                 <h2 className="text-5xl font-bold mb-6 flex items-center justify-center">
                   <span className="mr-4 text-4xl">🤱🏿</span>
-                  Welcome to PregCareGh
+                  {t('home.welcomeTitle')}
                   <span className="ml-4 text-4xl">👶🏿</span>
                 </h2>
                 <p className="text-xl text-yellow-100 mb-8 max-w-3xl mx-auto leading-relaxed">
-                  Your comprehensive maternal health companion, designed specifically for Ghanaian mothers. 
-                  Track your pregnancy journey, monitor your health, and connect with expert care.
+                  {t('home.heroSubtitle')}
                 </p>
                 <div className="flex justify-center space-x-3 text-sm">
-                  <span className="bg-white/20 px-4 py-2 rounded-full">🇬🇭 Made for Ghana</span>
-                  <span className="bg-white/20 px-4 py-2 rounded-full">🩺 Expert-backed</span>
-                  <span className="bg-white/20 px-4 py-2 rounded-full">🔒 Secure & Private</span>
+                  <span className="bg-white/20 px-4 py-2 rounded-full">🇬🇭 {t('common.madeForGhana')}</span>
+                  <span className="bg-white/20 px-4 py-2 rounded-full">🩺 {t('home.expertBacked')}</span>
+                  <span className="bg-white/20 px-4 py-2 rounded-full">🔒 {t('home.securePrivate')}</span>
                 </div>
               </div>
             </div>
@@ -189,15 +191,15 @@ const Index = () => {
                 <div className="w-16 h-16 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <Calendar className="w-8 h-8 text-white" />
                 </div>
-                <CardTitle className="text-xl text-purple-800">Cycle Tracking</CardTitle>
+                <CardTitle className="text-xl text-purple-800">{t('home.cycleTracking')}</CardTitle>
                 <CardDescription>
-                  Monitor your menstrual cycle and fertile windows with intelligent predictions
+                  {t('home.cycleTrackingDesc')}
                 </CardDescription>
               </CardHeader>
               <CardContent className="text-center">
                 <Link to="/cycle-tracking">
                   <Button className="bg-purple-600 hover:bg-purple-700 text-white font-semibold w-full">
-                    Start Tracking
+                    {t('home.startTracking')}
                   </Button>
                 </Link>
               </CardContent>
@@ -209,15 +211,15 @@ const Index = () => {
                 <div className="w-16 h-16 bg-gradient-to-br from-pink-400 to-red-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <Baby className="w-8 h-8 text-white" />
                 </div>
-                <CardTitle className="text-xl text-pink-800">Pregnancy Care</CardTitle>
+                <CardTitle className="text-xl text-pink-800">{t('home.pregnancyCare')}</CardTitle>
                 <CardDescription>
-                  Comprehensive pregnancy tracking with week-by-week guidance and tips
+                  {t('home.pregnancyCareDesc')}
                 </CardDescription>
               </CardHeader>
               <CardContent className="text-center">
                 <Link to="/pregnancy-care">
                   <Button className="bg-pink-600 hover:bg-pink-700 text-white font-semibold w-full">
-                    Track Pregnancy
+                    {t('home.trackPregnancy')}
                   </Button>
                 </Link>
               </CardContent>
@@ -229,15 +231,15 @@ const Index = () => {
                 <div className="w-16 h-16 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <Heart className="w-8 h-8 text-white" />
                 </div>
-                <CardTitle className="text-xl text-green-800">Health Monitoring</CardTitle>
+                <CardTitle className="text-xl text-green-800">{t('home.healthMonitoring')}</CardTitle>
                 <CardDescription>
-                  Track vital signs, symptoms, and overall wellness throughout your journey
+                  {t('home.healthMonitoringDesc')}
                 </CardDescription>
               </CardHeader>
               <CardContent className="text-center">
                 <Link to="/health-monitoring">
                   <Button className="bg-green-600 hover:bg-green-700 text-white font-semibold w-full">
-                    Monitor Health
+                    {t('home.monitorHealth')}
                   </Button>
                 </Link>
               </CardContent>
@@ -248,7 +250,7 @@ const Index = () => {
           <div className="bg-white rounded-3xl p-8 shadow-xl border-2 border-yellow-200 mb-16">
             <h3 className="text-3xl font-bold text-center text-gray-800 mb-8">
               <span className="mr-3">🌍</span>
-              Built with Ghanaian Values
+              {t('home.valuesTitle')}
               <span className="ml-3">❤️</span>
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -257,25 +259,25 @@ const Index = () => {
                   <span className="text-2xl">🤝</span>
                 </div>
                 <Link to="/communities">
-                  <h4 className="font-bold text-gray-800 mb-2 hover:text-yellow-600 transition-colors cursor-pointer">Community Support</h4>
+                  <h4 className="font-bold text-gray-800 mb-2 hover:text-yellow-600 transition-colors cursor-pointer">{t('home.communitySupport')}</h4>
                 </Link>
-                <p className="text-gray-600 text-sm">Connect with other mothers and share experiences in a supportive environment</p>
+                <p className="text-gray-600 text-sm">{t('home.communitySupportDesc')}</p>
               </div>
               <div className="text-center">
                 <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="text-2xl">🏥</span>
                 </div>
                 <Link to="/emergency-contacts">
-                  <h4 className="font-bold text-gray-800 mb-2 hover:text-red-600 transition-colors cursor-pointer">Local Healthcare</h4>
+                  <h4 className="font-bold text-gray-800 mb-2 hover:text-red-600 transition-colors cursor-pointer">{t('home.localHealthcare')}</h4>
                 </Link>
-                <p className="text-gray-600 text-sm">Find nearby hospitals and healthcare facilities with GPS location and direct contact</p>
+                <p className="text-gray-600 text-sm">{t('home.localHealthcareDesc')}</p>
               </div>
               <div className="text-center">
                 <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="text-2xl">🌱</span>
                 </div>
-                <h4 className="font-bold text-gray-800 mb-2">Cultural Wisdom</h4>
-                <p className="text-gray-600 text-sm">Combining traditional knowledge with modern medical science</p>
+                <h4 className="font-bold text-gray-800 mb-2">{t('home.culturalWisdom')}</h4>
+                <p className="text-gray-600 text-sm">{t('home.culturalWisdomDesc')}</p>
               </div>
             </div>
           </div>
@@ -285,15 +287,15 @@ const Index = () => {
             <div className="flex justify-center space-x-8 text-sm text-gray-600">
               <div className="flex items-center">
                 <Shield className="w-5 h-5 mr-2 text-green-600" />
-                <span>Privacy Protected</span>
+                <span>{t('common.privacyProtected')}</span>
               </div>
               <div className="flex items-center">
                 <Heart className="w-5 h-5 mr-2 text-red-600" />
-                <span>Healthcare Approved</span>
+                <span>{t('common.healthcareApproved')}</span>
               </div>
               <div className="flex items-center">
                 <span className="mr-2">🇬🇭</span>
-                <span>Made for Ghana</span>
+                <span>{t('common.madeForGhana')}</span>
               </div>
             </div>
           </div>

@@ -81,6 +81,7 @@ const HealthcareProfessionals = () => {
 
   useEffect(() => {
     fetchProfessionals();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const onSubmit = async (values: z.infer<typeof professionalSchema>) => {

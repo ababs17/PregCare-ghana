@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, CheckCircle, Clock, Phone, Bell, X } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -14,7 +15,7 @@ interface RiskAlert {
   severity: string;
   title: string;
   description: string | null;
-  data: any;
+  data: Json;
   triggered_at: string;
   acknowledged_at: string | null;
   resolved_at: string | null;
@@ -54,6 +55,7 @@ const RiskAlerts = () => {
 
   useEffect(() => {
     fetchAlerts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const acknowledgeAlert = async (alertId: string) => {

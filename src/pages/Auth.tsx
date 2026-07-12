@@ -7,10 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Heart, Shield, ArrowLeft, Mail, Lock, UserPlus, LogIn } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { signUpSchema, signInSchema } from '@/lib/validation';
 import { z } from 'zod';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const Auth = () => {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -21,14 +23,15 @@ const Auth = () => {
     password: '',
     confirmPassword: ''
   });
-  
+
   const { signUp, signIn } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    
+
     // Clear validation error for this field
     if (validationErrors[name]) {
       setValidationErrors(prev => {
@@ -69,11 +72,11 @@ const Auth = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       toast({
-        title: "Validation Error",
-        description: "Please correct the errors in the form.",
+        title: t('auth.validationErrorTitle'),
+        description: t('auth.validationErrorDesc'),
         variant: "destructive",
       });
       return;
@@ -81,41 +84,41 @@ const Auth = () => {
 
     try {
       setIsLoading(true);
-      
+
       if (isSignUp) {
         const { error } = await signUp(formData.email, formData.password);
         if (error) {
           toast({
-            title: "Sign up failed",
-            description: error.message || "Failed to create account. Please try again.",
+            title: t('auth.signUpFailedTitle'),
+            description: error.message || t('auth.signUpFailedDesc'),
             variant: "destructive",
           });
         } else {
           toast({
-            title: "Account created!",
-            description: "Please check your email to verify your account.",
+            title: t('auth.accountCreatedTitle'),
+            description: t('auth.accountCreatedDesc'),
           });
         }
       } else {
         const { error } = await signIn(formData.email, formData.password);
         if (error) {
           toast({
-            title: "Sign in failed",
-            description: error.message || "Invalid email or password.",
+            title: t('auth.signInFailedTitle'),
+            description: error.message || t('auth.signInFailedDesc'),
             variant: "destructive",
           });
         } else {
           toast({
-            title: "Welcome to PregCareGh!",
-            description: "You have successfully signed in.",
+            title: t('auth.welcomeToastTitle'),
+            description: t('auth.welcomeToastDesc'),
           });
           navigate('/');
         }
       }
-    } catch (error: any) {
+    } catch {
       toast({
-        title: isSignUp ? "Sign up failed" : "Sign in failed",
-        description: "An unexpected error occurred.",
+        title: isSignUp ? t('auth.signUpFailedTitle') : t('auth.signInFailedTitle'),
+        description: t('auth.unexpectedError'),
         variant: "destructive",
       });
     } finally {
@@ -145,18 +148,21 @@ const Auth = () => {
                   <Heart className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-gray-800">PregCareGh</h1>
+                  <h1 className="text-xl font-bold text-gray-800">{t('common.appName')}</h1>
                   <p className="text-xs text-gray-600 flex items-center">
                     <span className="mr-1">🇬🇭</span>
-                    Maternal Health Care
+                    {t('auth.headerTagline')}
                   </p>
                 </div>
               </div>
             </Link>
-            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-300 font-medium">
-              <Shield className="w-3 h-3 mr-1" />
-              Secure Login
-            </Badge>
+            <div className="flex items-center space-x-3">
+              <LanguageSwitcher />
+              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-300 font-medium">
+                <Shield className="w-3 h-3 mr-1" />
+                {t('auth.secureLogin')}
+              </Badge>
+            </div>
           </div>
         </div>
       </header>
@@ -166,14 +172,14 @@ const Auth = () => {
           <div className="bg-gradient-to-r from-yellow-400 via-red-500 to-green-600 rounded-3xl p-8 text-white mb-6 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -translate-x-12 translate-y-12"></div>
-            
+
             <div className="relative z-10 text-center">
               <h2 className="text-2xl font-bold mb-3 flex items-center justify-center">
-                Welcome to PregCareGh
+                {t('auth.welcomeTitle')}
                 <span className="ml-3 text-2xl">🤱🏿</span>
               </h2>
               <p className="text-yellow-100 mb-4 text-base leading-relaxed">
-                Your trusted companion for maternal health and pregnancy care in Ghana
+                {t('auth.welcomeSubtitle')}
               </p>
             </div>
           </div>
@@ -183,22 +189,19 @@ const Auth = () => {
           <CardHeader className="text-center pb-6">
             <CardTitle className="text-2xl text-gray-800 flex items-center justify-center">
               {isSignUp ? <UserPlus className="w-6 h-6 mr-2" /> : <LogIn className="w-6 h-6 mr-2" />}
-              {isSignUp ? 'Create Account' : 'Sign In'}
+              {isSignUp ? t('auth.createAccount') : t('auth.signInTitle')}
             </CardTitle>
             <CardDescription className="text-gray-600">
-              {isSignUp 
-                ? 'Join our community of mothers across Ghana' 
-                : 'Continue your maternal health journey with us'
-              }
+              {isSignUp ? t('auth.joinCommunity') : t('auth.continueJourney')}
             </CardDescription>
           </CardHeader>
-          
+
           <CardContent className="space-y-6">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-semibold text-gray-700 flex items-center">
                   <Mail className="w-4 h-4 mr-1 text-blue-600" />
-                  Email Address
+                  {t('auth.email')}
                 </Label>
                 <Input
                   id="email"
@@ -210,7 +213,7 @@ const Auth = () => {
                   className={`border-2 focus:border-yellow-400 rounded-xl ${
                     validationErrors.email ? 'border-red-400' : 'border-yellow-200'
                   }`}
-                  placeholder="your.email@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                 />
                 {validationErrors.email && (
                   <p className="text-sm text-red-600">{validationErrors.email}</p>
@@ -220,7 +223,7 @@ const Auth = () => {
               <div className="space-y-2">
                 <Label htmlFor="password" className="text-sm font-semibold text-gray-700 flex items-center">
                   <Lock className="w-4 h-4 mr-1 text-red-600" />
-                  Password
+                  {t('auth.password')}
                 </Label>
                 <Input
                   id="password"
@@ -232,14 +235,14 @@ const Auth = () => {
                   className={`border-2 focus:border-yellow-400 rounded-xl ${
                     validationErrors.password ? 'border-red-400' : 'border-yellow-200'
                   }`}
-                  placeholder={isSignUp ? "Create a strong password" : "Enter your password"}
+                  placeholder={isSignUp ? t('auth.passwordPlaceholderSignUp') : t('auth.passwordPlaceholderSignIn')}
                 />
                 {validationErrors.password && (
                   <p className="text-sm text-red-600">{validationErrors.password}</p>
                 )}
                 {isSignUp && (
                   <p className="text-xs text-gray-600">
-                    Password must be at least 8 characters with uppercase, lowercase, number, and special character.
+                    {t('auth.passwordHint')}
                   </p>
                 )}
               </div>
@@ -248,7 +251,7 @@ const Auth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="confirmPassword" className="text-sm font-semibold text-gray-700 flex items-center">
                     <Lock className="w-4 h-4 mr-1 text-red-600" />
-                    Confirm Password
+                    {t('auth.confirmPassword')}
                   </Label>
                   <Input
                     id="confirmPassword"
@@ -260,7 +263,7 @@ const Auth = () => {
                     className={`border-2 focus:border-yellow-400 rounded-xl ${
                       validationErrors.confirmPassword ? 'border-red-400' : 'border-yellow-200'
                     }`}
-                    placeholder="Confirm your password"
+                    placeholder={t('auth.confirmPasswordPlaceholder')}
                   />
                   {validationErrors.confirmPassword && (
                     <p className="text-sm text-red-600">{validationErrors.confirmPassword}</p>
@@ -268,22 +271,22 @@ const Auth = () => {
                 </div>
               )}
 
-              <Button 
+              <Button
                 type="submit"
                 disabled={isLoading}
                 className="w-full bg-gradient-to-r from-yellow-500 via-red-500 to-green-500 hover:from-yellow-600 hover:via-red-600 hover:to-green-600 text-white font-bold py-4 rounded-xl text-lg shadow-lg transform transition hover:scale-105"
               >
                 <Heart className="w-5 h-5 mr-2" />
-                {isLoading 
-                  ? (isSignUp ? 'Creating Account...' : 'Signing In...') 
-                  : (isSignUp ? 'Create Account' : 'Sign In')
+                {isLoading
+                  ? (isSignUp ? t('auth.creatingAccount') : t('auth.signingIn'))
+                  : (isSignUp ? t('auth.createAccount') : t('auth.signInTitle'))
                 }
               </Button>
             </form>
 
             <div className="text-center pt-4">
               <p className="text-gray-600">
-                {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
+                {isSignUp ? t('auth.alreadyHaveAccount') : t('auth.dontHaveAccount')}{' '}
                 <button
                   onClick={() => {
                     setIsSignUp(!isSignUp);
@@ -292,13 +295,13 @@ const Auth = () => {
                   }}
                   className="text-yellow-600 hover:text-yellow-700 font-semibold underline"
                 >
-                  {isSignUp ? 'Sign in here' : 'Create one here'}
+                  {isSignUp ? t('auth.signInHere') : t('auth.createOneHere')}
                 </button>
               </p>
             </div>
 
             <div className="text-center text-sm text-gray-600">
-              <p>By continuing, you agree to our terms of service and privacy policy</p>
+              <p>{t('auth.termsNotice')}</p>
             </div>
           </CardContent>
         </Card>
@@ -307,15 +310,15 @@ const Auth = () => {
           <div className="flex justify-center space-x-6 text-sm text-gray-600">
             <div className="flex items-center">
               <Shield className="w-4 h-4 mr-1 text-green-600" />
-              <span>Privacy Protected</span>
+              <span>{t('common.privacyProtected')}</span>
             </div>
             <div className="flex items-center">
               <Heart className="w-4 h-4 mr-1 text-red-600" />
-              <span>Healthcare Approved</span>
+              <span>{t('common.healthcareApproved')}</span>
             </div>
             <div className="flex items-center">
               <span className="mr-1">🇬🇭</span>
-              <span>Made for Ghana</span>
+              <span>{t('common.madeForGhana')}</span>
             </div>
           </div>
         </div>

@@ -9,9 +9,12 @@ import PersonalContacts from '../components/emergency/PersonalContacts';
 import RiskAlerts from '../components/emergency/RiskAlerts';
 import EmergencyActions from '../components/emergency/EmergencyActions';
 import HealthChatbot from '@/components/HealthChatbot';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 
 const EmergencyContacts = () => {
   const [activeTab, setActiveTab] = useState('facilities');
+  const { t } = useTranslation();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 via-pink-50 to-purple-50">
@@ -28,12 +31,15 @@ const EmergencyContacts = () => {
                   <Shield className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-gray-800">Emergency Contacts & Care</h1>
-                  <p className="text-xs text-gray-600">Your safety network at your fingertips</p>
+                  <h1 className="text-xl font-bold text-gray-800">{t('emergency.pageTitle')}</h1>
+                  <p className="text-xs text-gray-600">{t('emergency.pageSubtitle')}</p>
                 </div>
               </div>
             </Link>
-            <EmergencyActions />
+            <div className="flex items-center space-x-3">
+              <LanguageSwitcher />
+              <EmergencyActions />
+            </div>
           </div>
         </div>
       </header>
@@ -50,7 +56,7 @@ const EmergencyContacts = () => {
             }`}
           >
             <MapPin className="w-4 h-4 inline mr-2" />
-            Nearby Facilities
+            {t('emergency.tabFacilities')}
           </button>
           <button
             onClick={() => setActiveTab('professionals')}
@@ -60,7 +66,7 @@ const EmergencyContacts = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            🩺 Healthcare Team
+            🩺 {t('emergency.tabProfessionals')}
           </button>
           <button
             onClick={() => setActiveTab('contacts')}
@@ -71,7 +77,7 @@ const EmergencyContacts = () => {
             }`}
           >
             <Users className="w-4 h-4 inline mr-2" />
-            Personal Contacts
+            {t('emergency.tabContacts')}
           </button>
           <button
             onClick={() => setActiveTab('alerts')}
@@ -82,7 +88,7 @@ const EmergencyContacts = () => {
             }`}
           >
             <AlertTriangle className="w-4 h-4 inline mr-2" />
-            Risk Alerts
+            {t('emergency.tabAlerts')}
           </button>
         </div>
 

@@ -9,9 +9,12 @@ import LogCycleData from '../components/cycle/LogCycleData';
 import PregnancyTracking from '../components/cycle/PregnancyTracking';
 import HealthMonitoring from '../components/cycle/HealthMonitoring';
 import HealthChatbot from '@/components/HealthChatbot';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 
 const CycleTracking = () => {
   const [activeTab, setActiveTab] = useState('calendar');
+  const { t } = useTranslation();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
@@ -28,11 +31,12 @@ const CycleTracking = () => {
                   <Heart className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-gray-800">Cycle & Pregnancy Tracking</h1>
-                  <p className="text-xs text-gray-600">WHO guidelines supported</p>
+                  <h1 className="text-xl font-bold text-gray-800">{t('cycle.pageTitle')}</h1>
+                  <p className="text-xs text-gray-600">{t('cycle.pageSubtitle')}</p>
                 </div>
               </div>
             </Link>
+            <LanguageSwitcher />
           </div>
         </div>
       </header>
@@ -49,7 +53,7 @@ const CycleTracking = () => {
             }`}
           >
             <Calendar className="w-4 h-4 inline mr-2" />
-            Calendar
+            {t('cycle.tabCalendar')}
           </button>
           <button
             onClick={() => setActiveTab('insights')}
@@ -59,7 +63,7 @@ const CycleTracking = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            📊 Insights
+            📊 {t('cycle.tabInsights')}
           </button>
           <button
             onClick={() => setActiveTab('log')}
@@ -70,7 +74,7 @@ const CycleTracking = () => {
             }`}
           >
             <Plus className="w-4 h-4 inline mr-2" />
-            Log Data
+            {t('cycle.tabLogData')}
           </button>
           <button
             onClick={() => setActiveTab('pregnancy')}
@@ -80,7 +84,7 @@ const CycleTracking = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            🤱 Pregnancy
+            🤱 {t('cycle.tabPregnancy')}
           </button>
           <button
             onClick={() => setActiveTab('health')}
@@ -91,7 +95,7 @@ const CycleTracking = () => {
             }`}
           >
             <Activity className="w-4 h-4 inline mr-2" />
-            Health
+            {t('cycle.tabHealth')}
           </button>
         </div>
 

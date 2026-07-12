@@ -4,36 +4,39 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Heart, Calendar, Baby, Phone, Users, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const QuickActions: React.FC = () => {
+  const { t } = useTranslation();
+
   const actions = [
     {
       icon: <Heart className="w-5 h-5" />,
-      label: "Log Health Data",
+      label: t('quickActions.logHealthData'),
       color: "from-red-400 to-pink-500",
       link: "/health-monitoring"
     },
     {
       icon: <Calendar className="w-5 h-5" />,
-      label: "Track Cycle",
+      label: t('quickActions.trackCycle'),
       color: "from-purple-400 to-indigo-500",
       link: "/cycle-tracking"
     },
     {
       icon: <Baby className="w-5 h-5" />,
-      label: "Pregnancy Care",
+      label: t('quickActions.pregnancyCare'),
       color: "from-pink-400 to-rose-500",
       link: "/pregnancy-care"
     },
     {
       icon: <Phone className="w-5 h-5" />,
-      label: "Emergency",
+      label: t('quickActions.emergency'),
       color: "from-red-500 to-orange-500",
       link: "/emergency-contacts"
     },
     {
       icon: <Users className="w-5 h-5" />,
-      label: "Community",
+      label: t('quickActions.community'),
       color: "from-green-400 to-teal-500",
       link: "/communities"
     }
@@ -44,7 +47,7 @@ const QuickActions: React.FC = () => {
       <CardContent className="p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
           <MessageCircle className="w-5 h-5 mr-2 text-orange-500" />
-          Quick Actions
+          {t('quickActions.title')}
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {actions.map((action, index) => (
